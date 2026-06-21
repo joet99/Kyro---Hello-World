@@ -1,0 +1,6 @@
+{
+  "name": "Hello World",
+  "description": "An elegant, responsive Hello World single-screen application showcasing polished typography and modern minimalist design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
