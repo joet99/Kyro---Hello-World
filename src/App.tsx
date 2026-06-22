@@ -13,25 +13,42 @@ export default function App() {
   const [selectedLang, setSelectedLang] = useState<Language>(LANGUAGES[0]);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [synthSupported, setSynthSupported] = useState<boolean>(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       setSynthSupported(true);
+      
+      const loadVoices = () => {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          setVoices(window.speechSynthesis.getVoices());
+        }
+      };
+      
+      loadVoices();
+      if ('onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
     }
   }, []);
 
-  const playTTS = (text: string, locale: string) => {
+  const playTTS = (text: string, locale: string, forceRestart = false) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
     try {
-      // Cancel any ongoing speech
+      if (isPlaying && !forceRestart) {
+        window.speechSynthesis.cancel();
+        setIsPlaying(false);
+        return;
+      }
+
+      // Cancel any ongoing speech before starting a new one
       window.speechSynthesis.cancel();
 
-      // Clean the string for better pronunciation (remove trailing periods/punctuation)
-      const cleanText = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "").trim();
+      // Clean target punctuation across any language dynamically using Unicode categories
+      const cleanText = text.replace(/\p{P}/gu, "").trim();
 
       const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = locale;
 
       // Ensure stable event handlers
       utterance.onstart = () => setIsPlaying(true);
@@ -41,14 +58,23 @@ export default function App() {
         setIsPlaying(false);
       };
 
-      // Retrieve and assign high quality voice if available
-      const voices = window.speechSynthesis.getVoices();
-      const voice = voices.find(
-        (v) => v.lang.toLowerCase() === locale.toLowerCase() || 
-               v.lang.toLowerCase().startsWith(locale.split('-')[0].toLowerCase())
-      );
-      if (voice) {
-        utterance.voice = voice;
+      // Retrieve freshest voices directly from the browser to combat late-loading
+      const apiVoices = window.speechSynthesis.getVoices();
+      const currentVoices = apiVoices.length > 0 ? apiVoices : voices;
+
+      const targetLang = locale.toLowerCase().replace('_', '-');
+      const baseLang = locale.split('-')[0].toLowerCase();
+
+      const matchedVoice = currentVoices.find((v) => {
+        const voiceLang = v.lang.toLowerCase().replace('_', '-');
+        return voiceLang === targetLang || voiceLang === baseLang || voiceLang.startsWith(baseLang);
+      });
+
+      if (matchedVoice) {
+        utterance.voice = matchedVoice;
+        utterance.lang = matchedVoice.lang;
+      } else {
+        utterance.lang = locale;
       }
 
       // Slightly slower rate feels elegant and clean
@@ -64,11 +90,11 @@ export default function App() {
 
   const handleLangSelect = (lang: Language) => {
     setSelectedLang(lang);
-    playTTS(lang.translation, lang.speechLocale);
+    playTTS(lang.translation, lang.speechLocale, true);
   };
 
   const handleReplay = () => {
-    playTTS(selectedLang.translation, selectedLang.speechLocale);
+    playTTS(selectedLang.translation, selectedLang.speechLocale, false);
   };
 
   return (

@@ -42,21 +42,20 @@ export const LANGUAGES: Language[] = [
     speechLocale: 'fr-FR'
   },
   {
-    code: 'ar',
-    name: 'Arabic',
-    nativeName: 'العربية',
-    translation: 'أهلاً بالعالم.',
-    subtitle: 'An ancient call to unity and hospitability.',
-    speechLocale: 'ar-SA',
-    rtl: true
+    code: 'pl',
+    name: 'Polish',
+    nativeName: 'Polski',
+    translation: 'Witaj, świecie.',
+    subtitle: 'A heartfelt greeting from the heart of Europe.',
+    speechLocale: 'pl-PL'
   },
   {
-    code: 'bn',
-    name: 'Bengali',
-    nativeName: 'বাংলা',
-    translation: 'হ্যালো বিশ্ব।',
-    subtitle: 'Poetic, rhythmic resonance from the heart of Bengal.',
-    speechLocale: 'bn-IN'
+    code: 'sv',
+    name: 'Swedish',
+    nativeName: 'Svenska',
+    translation: 'Hej, världen.',
+    subtitle: 'A bright, crisp hello from the Nordic lands.',
+    speechLocale: 'sv-SE'
   },
   {
     code: 'pt',
@@ -75,12 +74,11 @@ export const LANGUAGES: Language[] = [
     speechLocale: 'ru-RU'
   },
   {
-    code: 'ur',
-    name: 'Urdu',
-    nativeName: 'اردو',
-    translation: 'ہیلو دنیا۔',
-    subtitle: 'Exquisite poetry and warmth spoken with grace.',
-    speechLocale: 'ur-PK',
-    rtl: true
+    code: 'it',
+    name: 'Italian',
+    nativeName: 'Italiano',
+    translation: 'Ciao, mondo.',
+    subtitle: 'An elegant expression of warmth and musicality.',
+    speechLocale: 'it-IT'
   }
 ];
